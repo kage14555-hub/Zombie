@@ -4,7 +4,7 @@ let processes = {};
 let nextPid = 2001;
 let totalSpawns = 0;
 let totalReaps = 0;
-let chart = null;
+
 
 // ── Process Logic ─────────────────────────────────────────────────────────
 
@@ -67,8 +67,7 @@ function resetSimulation() {
 function initializeSimulation() {
     document.getElementById("interface-login").classList.add("hidden");
     document.getElementById("mainLayout").classList.remove("hidden");
-    startChart();
-    startTicker();
+
     switchInterface("dashboard-visualizer");
 }
 
@@ -164,26 +163,7 @@ function syncUIDisplays() {
     if (el("dashCpuText"))        ; // updated by ticker
 }
 
-// ── Chart ─────────────────────────────────────────────────────────────────
 
-function startChart() {
-    const canvas = document.getElementById("analyticsGraph");
-    if (!canvas) return;
-    chart = new Chart(canvas.getContext("2d"), {
-        type: "line",
-        data: {
-            labels: Array(10).fill(""),
-            datasets: [
-                { label: "CPU %", data: Array(10).fill(10), borderColor: "#0284c7", borderWidth: 3, tension: 0.4, pointRadius: 0, fill: true, backgroundColor: "rgba(2,132,199,0.1)" },
-                { label: "RAM %", data: Array(10).fill(45), borderColor: "#ea580c", borderWidth: 2, tension: 0.3, pointRadius: 0 }
-            ]
-        },
-        options: {
-            responsive: true, maintainAspectRatio: false,
-            scales: { x: { display: false }, y: { min: 0, max: 100, grid: { color: "rgba(0,0,0,0.05)" } } }
-        }
-    });
-}
 
 function startTicker() {
     setInterval(() => {
@@ -193,11 +173,7 @@ function startTicker() {
         const ramEl = document.getElementById("reportRamText");
         if (cpuEl) cpuEl.innerText = cpu + "%";
         if (ramEl) ramEl.innerText = ram + "%";
-        if (chart) {
-            chart.data.datasets[0].data.push(cpu); chart.data.datasets[0].data.shift();
-            chart.data.datasets[1].data.push(ram); chart.data.datasets[1].data.shift();
-            chart.update();
-        }
+
     }, 1000);
 }
 
