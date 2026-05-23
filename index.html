@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OS Simulator: Process Control Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Open+Sans:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="text-gray-800 antialiased min-h-screen lawn-grid">
+
+    <!-- LOGIN MODAL -->
+    <div id="interface-login" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
+        <div class="lawn-border p-8 max-w-lg w-full text-center">
+            <h1 class="pvz-title text-5xl text-[#eab308] mb-2 uppercase tracking-wide">Kernel Registry</h1>
+            <h2 class="pvz-heading text-2xl mb-6">Process Management Terminal</h2>
+            <div class="space-y-4">
+                <div class="text-left">
+                    <label class="block text-xs font-bold uppercase text-amber-900 mb-1 ml-1">Root Identifier</label>
+                    <input type="text" id="loginUser" value="root_admin"
+                        class="w-full bg-white border-3 border-amber-900 p-2 rounded-lg font-bold focus:outline-none focus:ring-4 focus:ring-green-400">
+                </div>
+                <div class="text-left">
+                    <label class="block text-xs font-bold uppercase text-amber-900 mb-1 ml-1">Authentication Hash</label>
+                    <input type="password" id="loginPass" value="kernel180"
+                        class="w-full bg-white border-3 border-amber-900 p-2 rounded-lg font-bold focus:outline-none focus:ring-4 focus:ring-green-400">
+                </div>
+                <button id="loginBtn"
+                    class="w-full bg-[#f97316] hover:bg-[#ea580c] text-white pvz-title text-2xl py-3 rounded-xl shadow-lg transition-transform active:scale-95 border-b-6 border-[#b45309]">
+                    Initialize Core
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOGOUT SCREEN -->
+    <div id="interface-logout" class="hidden fixed inset-0 z-50 bg-[#1e293b]/95 flex items-center justify-center p-4">
+        <div class="lawn-border p-8 max-w-md w-full text-center">
+            <div class="text-5xl mb-4">🪦</div>
+            <h2 class="pvz-heading text-4xl mb-4">Session Terminated</h2>
+            <p class="mb-6 font-bold text-amber-950">All simulated process architectures have been deallocated from active memory pools.</p>
+            <button id="returnBtn"
+                class="w-full bg-[#5c9e31] hover:bg-[#3b6b1d] text-white pvz-title text-xl py-2 rounded-xl border-b-4 border-[#244410]">
+                Return to Gateway
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN LAYOUT -->
+    <div id="mainLayout" class="hidden min-h-screen flex flex-col">
+
+        <header class="bg-[#5c9e31] border-b-6 border-[#3b6b1d] px-6 py-3 flex justify-between items-center shadow-2xl">
+            <div class="flex items-center space-x-3">
+                <span class="text-3xl">🌱</span>
+                <h1 class="pvz-title text-3xl text-white tracking-wide">OS Simulation Core</h1>
+            </div>
+            <div class="flex items-center space-x-6">
+                <span class="bg-[#3b6b1d] border-2 border-white/40 px-4 py-1 rounded-full text-xs font-bold text-white shadow-inner">SYSTEM REGISTER: ACTIVE</span>
+                <button id="logoutBtn" class="bg-[#ef4444] text-white px-4 py-1.5 rounded-lg font-bold hover:bg-[#dc2626] border-b-4 border-[#991b1b] transition">HALT SYSTEM</button>
+            </div>
+        </header>
+
+        <div class="flex flex-1">
+
+            <aside class="w-64 bg-[#f4edd3] border-r-6 border-[#6e4726] p-4 flex flex-col shadow-xl">
+                <div class="pvz-heading text-xl mb-4 border-b-2 border-amber-900/20 pb-1">Console Options</div>
+                <nav class="space-y-3 flex-1">
+                    <button id="btn-dashboard-visualizer" class="w-full text-left px-4 py-2.5 rounded-xl font-bold text-sm bg-[#6e4726] text-white shadow-md">Lineage Dashboard</button>
+                    <button id="btn-monitor" class="w-full text-left px-4 py-2.5 rounded-xl font-bold text-sm text-[#4a2e16] hover:bg-black/5 transition">State Monitor</button>
+                    <button id="btn-analytics" class="w-full text-left px-4 py-2.5 rounded-xl font-bold text-sm text-[#4a2e16] hover:bg-black/5 transition">Performance Metrics</button>
+                </nav>
+                <div class="pt-6 mt-6 border-t-2 border-amber-900/20 space-y-3">
+                    <button id="createParentBtn" class="w-full bg-[#22c55e] text-white font-bold py-3 rounded-xl shadow-md hover:bg-[#16a34a] border-b-4 border-[#15803d] uppercase text-xs tracking-wider">Create Parent Process</button>
+                    <button id="reapBtn" class="w-full bg-[#a3a3a3] text-stone-900 font-bold py-3 rounded-xl shadow-md hover:bg-[#858585] border-b-4 border-[#525252] uppercase text-xs tracking-wider">Reap Zombie Processes</button>
+                    <button id="resetBtn" class="w-full bg-amber-200 text-amber-900 font-bold py-1.5 rounded-lg text-xs opacity-80 hover:opacity-100 transition">Reset Registry</button>
+                </div>
+            </aside>
+
+            <main class="flex-1 p-6 overflow-y-auto">
+
+                <!-- Dashboard -->
+                <div id="interface-dashboard-visualizer" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="lawn-card p-4">
+                            <label class="block text-[10px] font-bold text-amber-950 uppercase mb-2 tracking-wider">Fork Child Process</label>
+                            <div class="flex space-x-2">
+                                <input type="number" id="dashboardParentPid" placeholder="Parent PID"
+                                    class="w-full border-3 border-amber-950 p-2 rounded-lg text-sm focus:outline-none bg-white font-bold">
+                                <button id="forkBtn" class="bg-[#eab308] text-amber-950 font-bold px-5 py-2 rounded-lg border-b-4 border-amber-700 active:translate-y-0.5 transition-all">FORK</button>
+                            </div>
+                        </div>
+                        <div class="lawn-card p-4 bg-sky-100 border-sky-700 shadow-[0_4px_0px_#0369a1]">
+                            <span class="text-[10px] font-bold text-sky-800 uppercase block tracking-wider">CPU Utilization</span>
+                            <span id="dashCpuText" class="pvz-heading text-4xl text-sky-600">0%</span>
+                        </div>
+                        <div class="lawn-card p-4 bg-green-100 border-green-700 shadow-[0_4px_0px_#15803d]">
+                            <span class="text-[10px] font-bold text-green-800 uppercase block tracking-wider">Total Active Processes</span>
+                            <span id="dashTotalCount" class="pvz-heading text-4xl text-green-600">0</span>
+                        </div>
+                    </div>
+
+                    <div class="lawn-card p-5">
+                        <h3 class="pvz-heading text-xl mb-4 border-b border-amber-900/10 pb-1">Hierarchical Process Tree Visualizer</h3>
+                        <div id="treeGraphicMap" class="bg-white/40 border-2 border-dashed border-amber-900/30 p-6 min-h-[180px] flex flex-wrap gap-6 items-center rounded-xl"></div>
+                    </div>
+
+                    <div class="lawn-card overflow-hidden">
+                        <div class="px-4 py-3 bg-[#6e4726] pvz-heading text-lg tracking-wider shadow-inner" style="color:white;">Process Status Table</div>
+                        <table class="w-full text-left bg-white/60">
+                            <thead>
+                                <tr class="bg-[#e6ddbe] text-amber-950 uppercase text-[10px] font-bold border-b-3 border-[#6e4726]">
+                                    <th class="py-3 px-5">PID</th>
+                                    <th class="py-3 px-5">PPID (Parent)</th>
+                                    <th class="py-3 px-5">Identifier Name</th>
+                                    <th class="py-3 px-5">Process State</th>
+                                    <th class="py-3 px-5 text-right">Action Mandate</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboardTableBody" class="font-semibold text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- State Monitor -->
+                <div id="interface-monitor" class="hidden space-y-6">
+                    <h2 class="pvz-title text-4xl text-white tracking-wide">Irregular Process Flag Matrix</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="lawn-card p-5 border-stone-500 shadow-[0_4px_0px_#525252]">
+                            <div class="flex justify-between items-center border-b-2 border-stone-300 pb-2 mb-4">
+                                <h3 class="pvz-heading text-xl text-stone-700">Zombie Processes ([Defunct])</h3>
+                                <span id="monitorZombieCount" class="bg-stone-600 text-white px-3 py-1 rounded-full text-xs font-bold">0</span>
+                            </div>
+                            <ul id="zombieLogList" class="space-y-2 text-xs text-stone-800 font-bold bg-stone-200/50 p-3 rounded-lg border border-stone-300"></ul>
+                        </div>
+                        <div class="lawn-card p-5 border-sky-400 shadow-[0_4px_0px_#0284c7]">
+                            <div class="flex justify-between items-center border-b-2 border-sky-200 pb-2 mb-4">
+                                <h3 class="pvz-heading text-xl text-sky-700">Orphan Processes (Adopted)</h3>
+                                <span id="monitorOrphanCount" class="bg-sky-600 text-white px-3 py-1 rounded-full text-xs font-bold">0</span>
+                            </div>
+                            <ul id="orphanLogList" class="space-y-2 text-xs text-sky-900 font-bold bg-sky-100/50 p-3 rounded-lg border border-sky-200"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics -->
+                <div id="interface-analytics" class="hidden space-y-6">
+                    <h2 class="pvz-title text-4xl text-white tracking-wide">Runtime Telemetry Data</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="lawn-card p-4">
+                            <span class="text-[10px] font-bold text-amber-900 uppercase block tracking-wider">Cumulative Spawns</span>
+                            <span id="reportTotalSpawns" class="pvz-heading text-3xl">0</span>
+                        </div>
+                        <div class="lawn-card p-4">
+                            <span class="text-[10px] font-bold text-amber-900 uppercase block tracking-wider">Wait Calls Executed</span>
+                            <span id="reportWaitCalls" class="pvz-heading text-3xl">0</span>
+                        </div>
+                        <div class="lawn-card p-4">
+                            <span class="text-[10px] font-bold text-amber-900 uppercase block tracking-wider">RAM Allocation</span>
+                            <span id="reportRamText" class="pvz-heading text-3xl">0%</span>
+                        </div>
+                    </div>
+                    <div class="lawn-card p-5 h-64">
+                        <canvas id="analyticsGraph"></canvas>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

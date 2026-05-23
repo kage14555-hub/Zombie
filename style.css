@@ -1,0 +1,69 @@
+/* style.css */
+@import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Open+Sans:wght@400;700&display=swap');
+
+:root {
+    --pvz-green: #5c9e31;
+    --pvz-dark-green: #3b6b1d;
+    --pvz-dirt: #6e4726;
+    --pvz-parchment: #f4edd3;
+}
+
+body {
+    font-family: 'Open Sans', sans-serif;
+    background: linear-gradient(to bottom, #7cd137, #4da11c) fixed;
+    background-image: linear-gradient(rgba(0,0,0,0.05) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(0,0,0,0.05) 1px, transparent 1px),
+                      linear-gradient(to bottom, #7cd137, #4da11c);
+    background-size: 40px 40px, 40px 40px, cover;
+}
+
+/* Typography */
+.pvz-title, .title {
+    font-family: 'Fredoka One', cursive;
+    text-shadow: 3px 3px 0 #000;
+}
+
+.pvz-heading, .heading {
+    font-family: 'Fredoka One', cursive;
+    color: #4a2e16;
+}
+
+/* Cards */
+.lawn-card, .card {
+    background: #f4edd3;
+    border: 4px solid #6e4726;
+    border-radius: 12px;
+    box-shadow: 0 4px 0 #6e4726;
+    position: relative;
+}
+
+.lawn-border, .modal-box {
+    background: #f4edd3;
+    border: 6px solid #6e4726;
+    border-radius: 12px;
+    box-shadow: inset 0 0 15px rgba(0,0,0,0.3), 0 8px 20px rgba(0,0,0,0.4);
+}
+
+/* Grid overlay */
+.lawn-grid {
+    background-image:
+        linear-gradient(rgba(0,0,0,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,0,0,0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+}
+
+/* Zombie animations */
+.zombie-pulse, .zombie {
+    animation: blink 1.5s infinite ease-in-out;
+}
+
+@keyframes blink {
+    0%, 100% { background: rgba(163,163,163,0.2); border-color: #7a2b2b; }
+    50%       { background: rgba(122,43,43,0.4);   border-color: #ef4444; }
+}
+
+/* Active sidebar button */
+.nav-active {
+    background: #6e4726;
+    color: white;
+}
